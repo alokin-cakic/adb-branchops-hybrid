@@ -1,0 +1,15 @@
+bundle:
+  name: adb-branchops-hybrid
+
+include:
+  - resources/*.yml
+
+targets:
+  prod:
+    mode: production
+    default: true
+    workspace:
+      host: https://adb-7405606862047138.18.azuredatabricks.net
+      root_path: /Workspace/Users/admin@mngenvmcap020899.onmicrosoft.com/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      user_name: admin@mngenvmcap020899.onmicrosoft.com

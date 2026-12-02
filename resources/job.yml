@@ -1,0 +1,37 @@
+resources:
+  jobs:
+    branchops_orchestration:
+      name: "[${bundle.target}] branchops-hybrid-orchestration"
+      tags:
+        SecurityControl: Ignore
+        solution: branchops-hybrid
+        tier: noncritical
+      job_clusters:
+        - job_cluster_key: branchops_cluster
+          new_cluster:
+            spark_version: 18.x-photon-scala2.13
+            node_type_id: Standard_D4s_v5
+            worker_node_type_flexibility:
+              alternate_node_type_ids:
+                - Standard_D4as_v5
+                - Standard_D4ds_v5
+            num_workers: 1
+            azure_attributes:
+              availability: ON_DEMAND_AZURE
+            custom_tags:
+              SecurityControl: Ignore
+      tasks:
+        - task_key: refresh_reference_data
+          job_cluster_key: branchops_cluster
+          notebook_task:
+            notebook_path: ../src/jobs/reference_data_refresh.py
+        - task_key: run_branchops_pipeline
+          depends_on:
+            - task_key: refresh_reference_data
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.branchops_pipeline.id}
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?" # once daily, 06:00
+        timezone_id: "Europe/Paris"
+        pause_status: UNPAUSED
+      max_concurrent_runs: 1

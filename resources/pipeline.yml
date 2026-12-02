@@ -1,0 +1,30 @@
+resources:
+  pipelines:
+    branchops_pipeline:
+      name: "[${bundle.target}] branchops-hybrid-medallion"
+      catalog: nlbdr_noncritical
+      schema: branchops_hy_silver
+      serverless: false
+      photon: true
+      channel: CURRENT
+      continuous: false
+      clusters:
+        - label: default
+          node_type_id: Standard_F4s_v2
+          num_workers: 1
+          custom_tags:
+            SecurityControl: Ignore
+      libraries:
+        - notebook:
+            path: ../src/pipelines/01_bronze_branchops.py
+        - notebook:
+            path: ../src/pipelines/02_silver_branchops.py
+        - notebook:
+            path: ../src/pipelines/03_gold_branch_performance.py
+      configuration:
+        landing_path: "abfss://landing@nlbdrucfcvc55.dfs.core.windows.net/branchops/daily"
+        schema_prefix: "branchops_hy"
+      tags:
+        SecurityControl: Ignore
+        solution: branchops-hybrid
+        tier: noncritical
